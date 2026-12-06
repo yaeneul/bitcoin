@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -200,7 +199,6 @@ main {
   font-size: 11px;
 }
 
-/* 차트 기간 선택 버튼 */
 .chart-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -224,17 +222,16 @@ main {
   background: #DDF5EA;
 }
 
+.chart-toolbar button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 .chart-toolbar button.active {
   background: #BCEBDD;
   border-color: #8ED9BD;
   color: #176C56;
   font-weight: bold;
-}
-
-.toolbar-divider {
-  width: 1px;
-  background: #E4F1EB;
-  margin: 3px 4px;
 }
 
 .candle-details {
@@ -307,6 +304,118 @@ main {
   font-size: 11px;
 }
 
+.strategy-panel {
+  background: #fff;
+  border: 1px solid #E4F1EB;
+  border-radius: 18px;
+  padding: 23px;
+  margin: 0 0 16px;
+  box-shadow: 0 5px 22px rgba(55,120,91,.04);
+}
+
+.strategy-heading,
+.strategy-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.strategy-heading h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.strategy-heading p,
+.strategy-note {
+  margin: 0;
+  color: #94ACA1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.paper-badge {
+  background: #FFF4DB;
+  color: #A87519;
+  padding: 8px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.strategy-card {
+  background: #F6FAF7;
+  border: 1px solid #E8F1EB;
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.strategy-label {
+  font-size: 11px;
+  color: #8AA99D;
+  margin-bottom: 9px;
+  font-weight: bold;
+}
+
+.strategy-value {
+  font-size: 16px;
+  font-weight: bold;
+  color: #285D4D;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.strategy-value.signal-buy { color: #168D6A; }
+.strategy-value.signal-sell { color: #D56D73; }
+
+.strategy-bottom {
+  border-top: 1px solid #EDF4EF;
+  padding-top: 16px;
+}
+
+.strategy-bottom button {
+  border: 1px solid #E4F1EB;
+  background: #F5FAF7;
+  color: #66877A;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.strategy-log-wrap { margin-top: 16px; }
+
+.strategy-log {
+  max-height: 170px;
+  overflow: auto;
+  background: #F8FBF9;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  color: #66877A;
+  line-height: 1.8;
+}
+
+.strategy-log-entry {
+  border-bottom: 1px solid #E8F1EB;
+  padding: 5px 0;
+}
+
+.strategy-warning {
+  margin: 14px 0 0;
+  color: #A17D45;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 footer {
   text-align: center;
   color: #9BB4A8;
@@ -328,10 +437,14 @@ footer {
   header { padding: 0 17px; }
   .header-right { font-size: 10px; }
   .chart-toolbar { gap: 6px; }
+
   .chart-toolbar button {
     padding: 9px 11px;
     font-size: 12px;
   }
+
+  .strategy-grid { grid-template-columns: 1fr; }
+  .strategy-panel { padding: 16px; }
 }
 </style>
 </head>
@@ -373,20 +486,84 @@ footer {
       <div class="stat-label">24시간 최고가</div>
       <div class="stat-value" id="high">-</div>
     </div>
+
     <div class="stat">
       <div class="stat-label">24시간 최저가</div>
       <div class="stat-value" id="low">-</div>
     </div>
+
     <div class="stat">
       <div class="stat-label">전일 종가</div>
       <div class="stat-value" id="previous">-</div>
     </div>
+
     <div class="stat">
       <div class="stat-label">24시간 거래대금</div>
       <div class="stat-value" id="volume24">-</div>
     </div>
   </section>
 
+  <!-- 자동매매 전략 모니터 -->
+  <section class="strategy-panel">
+
+    <div class="strategy-heading">
+      <div>
+        <h3>자동매매 전략 모니터</h3>
+        <p>실제 주문 없이 조건을 감지하는 모의 매매입니다.</p>
+      </div>
+      <span class="paper-badge">PAPER TRADING</span>
+    </div>
+
+    <div class="strategy-grid">
+
+      <div class="strategy-card">
+        <div class="strategy-label">월봉 MA120 · 매수 조건</div>
+        <div class="strategy-value" id="monthlyStrategyStatus">데이터 확인 중</div>
+        <div class="strategy-note" id="monthlyStrategyDetail">
+          월봉 종가가 MA120을 하향 돌파하면 매수 신호
+        </div>
+      </div>
+
+      <div class="strategy-card">
+        <div class="strategy-label">일봉 MA60 · 매도 조건</div>
+        <div class="strategy-value" id="dailyStrategyStatus">데이터 확인 중</div>
+        <div class="strategy-note" id="dailyStrategyDetail">
+          일봉 종가가 MA60을 하향 돌파하면 매도 신호
+        </div>
+      </div>
+
+      <div class="strategy-card strategy-position">
+        <div class="strategy-label">모의 보유 상태</div>
+        <div class="strategy-value" id="paperPosition">미보유</div>
+        <div class="strategy-note" id="paperPositionDetail">
+          매수 신호를 기다리는 중
+        </div>
+      </div>
+
+    </div>
+
+    <div class="strategy-bottom">
+      <div>
+        <div class="strategy-label">최근 전략 신호</div>
+        <div id="lastStrategySignal" class="strategy-value">아직 신호 없음</div>
+      </div>
+      <button id="clearStrategyLog" type="button">기록 지우기</button>
+    </div>
+
+    <div class="strategy-log-wrap">
+      <div class="strategy-label">모의 매매 기록</div>
+      <div id="strategyLog" class="strategy-log">아직 기록이 없습니다.</div>
+    </div>
+
+    <p class="strategy-warning">
+      주의: 이 기능은 과거·실시간 시세를 이용한 신호 모니터 및 모의 상태 기록입니다.
+      실제 매수·매도 주문은 전송하지 않습니다.
+      이동평균선 전략은 손실을 발생시킬 수 있으며 수익을 보장하지 않습니다.
+    </p>
+
+  </section>
+
+  <!-- BTC 차트 -->
   <section class="chart-container">
 
     <div class="chart-heading">
@@ -398,23 +575,11 @@ footer {
       </div>
     </div>
 
-    <!-- 차트 기간 선택 -->
     <div class="chart-toolbar">
-
-      <button data-unit="1">1분</button>
-      <button data-unit="5">5분</button>
-      <button data-unit="15">15분</button>
-      <button data-unit="60">1시간</button>
-      <button data-unit="240">4시간</button>
-
-      <span class="toolbar-divider"></span>
-
-      <button data-unit="day" class="active">일</button>
-      <button data-unit="week">주</button>
-      <button data-unit="month">월</button>
-
-      <button id="resetChart">초기화</button>
-
+      <button type="button" data-unit="day" class="active">1일</button>
+      <button type="button" data-unit="week">1주</button>
+      <button type="button" data-unit="month">1개월</button>
+      <button id="resetChart" type="button">초기화</button>
     </div>
 
     <div class="candle-details">
@@ -439,6 +604,10 @@ footer {
         <input type="checkbox" id="toggleMA60" checked> MA 60
       </label>
 
+      <label class="indicator" style="color:#D477A8">
+        <input type="checkbox" id="toggleMA120" checked> MA 120
+      </label>
+
       <label class="indicator volume-toggle">
         <input type="checkbox" id="toggleVolume" checked> 거래량
       </label>
@@ -456,6 +625,7 @@ footer {
     </div>
 
   </section>
+
 </main>
 
 <footer>
@@ -496,23 +666,28 @@ const commonOptions = {
     textColor: "#78968A",
     fontFamily: "Arial"
   },
+
   grid: {
     vertLines: { color: "#EDF4EF" },
     horzLines: { color: "#EDF4EF" }
   },
+
   rightPriceScale: {
     borderColor: "#E4F1EB"
   },
+
   localization: {
     priceFormatter: price =>
       Math.round(price).toLocaleString("ko-KR")
   },
+
   handleScroll: {
     mouseWheel: true,
     pressedMouseMove: true,
     horzTouchDrag: true,
     vertTouchDrag: false
   },
+
   handleScale: {
     axisPressedMouseMove: true,
     mouseWheel: true,
@@ -524,10 +699,12 @@ const priceChart = LightweightCharts.createChart(priceElement, {
   ...commonOptions,
   width: priceElement.clientWidth,
   height: priceElement.clientHeight,
+
   rightPriceScale: {
     borderColor: "#E4F1EB",
     scaleMargins: { top: 0.08, bottom: 0.08 }
   },
+
   timeScale: {
     visible: false,
     borderColor: "#E4F1EB"
@@ -538,10 +715,12 @@ const volumeChart = LightweightCharts.createChart(volumeElement, {
   ...commonOptions,
   width: volumeElement.clientWidth,
   height: volumeElement.clientHeight,
+
   rightPriceScale: {
     borderColor: "#E4F1EB",
     scaleMargins: { top: 0.05, bottom: 0.05 }
   },
+
   timeScale: {
     borderColor: "#E4F1EB",
     timeVisible: true,
@@ -579,6 +758,13 @@ const ma60Series = priceChart.addLineSeries({
   lastValueVisible: false
 });
 
+const ma120Series = priceChart.addLineSeries({
+  color: "#D477A8",
+  lineWidth: 2,
+  priceLineVisible: false,
+  lastValueVisible: false
+});
+
 const volumeSeries = volumeChart.addHistogramSeries({
   priceFormat: { type: "volume" },
   priceLineVisible: false,
@@ -608,16 +794,32 @@ function calculateMA(data, period) {
 }
 
 function updateVisibility() {
-  ma5Series.applyOptions({ visible: $("toggleMA5").checked });
-  ma20Series.applyOptions({ visible: $("toggleMA20").checked });
-  ma60Series.applyOptions({ visible: $("toggleMA60").checked });
-  volumeSeries.applyOptions({ visible: $("toggleVolume").checked });
+  ma5Series.applyOptions({
+    visible: $("toggleMA5").checked
+  });
+
+  ma20Series.applyOptions({
+    visible: $("toggleMA20").checked
+  });
+
+  ma60Series.applyOptions({
+    visible: $("toggleMA60").checked
+  });
+
+  ma120Series.applyOptions({
+    visible: $("toggleMA120").checked && currentUnit === "month"
+  });
+
+  volumeSeries.applyOptions({
+    visible: $("toggleVolume").checked
+  });
 }
 
 [
   "toggleMA5",
   "toggleMA20",
   "toggleMA60",
+  "toggleMA120",
   "toggleVolume"
 ].forEach(id => {
   $(id).addEventListener("change", updateVisibility);
@@ -630,6 +832,7 @@ function renderChart(fit = true) {
   ma5Series.setData(calculateMA(candles, 5));
   ma20Series.setData(calculateMA(candles, 20));
   ma60Series.setData(calculateMA(candles, 60));
+  ma120Series.setData(calculateMA(candles, 120));
 
   volumeSeries.setData(candles.map(candle => ({
     time: candle.time,
@@ -647,24 +850,14 @@ function renderChart(fit = true) {
   }
 }
 
-function getInterval() {
-  if (currentUnit === "day") return 86400;
-  if (currentUnit === "week") return 604800;
-  if (currentUnit === "month") return null;
-
-  return Number(currentUnit) * 60;
-}
-
 function getCandleTime(timestamp) {
-  const interval = getInterval();
+  const date = new Date((timestamp + 9 * 60 * 60) * 1000);
 
   if (currentUnit === "day") {
-    return Math.floor((timestamp + 32400) / 86400)
-      * 86400 - 32400;
+    return Math.floor((timestamp + 32400) / 86400) * 86400 - 32400;
   }
 
   if (currentUnit === "week") {
-    const date = new Date((timestamp + 32400) * 1000);
     const day = date.getUTCDay();
     const daysFromMonday = (day + 6) % 7;
 
@@ -677,17 +870,11 @@ function getCandleTime(timestamp) {
     return monday / 1000 - 32400;
   }
 
-  if (currentUnit === "month") {
-    const date = new Date((timestamp + 32400) * 1000);
-
-    return Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      1
-    ) / 1000 - 32400;
-  }
-
-  return Math.floor(timestamp / interval) * interval;
+  return Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    1
+  ) / 1000 - 32400;
 }
 
 function updateCurrentCandle(price, tradeVolume = 0) {
@@ -703,6 +890,7 @@ function updateCurrentCandle(price, tradeVolume = 0) {
     last.low = Math.min(last.low, price);
     last.close = price;
     last.volume += tradeVolume;
+
   } else if (time > last.time) {
     last = {
       time,
@@ -715,7 +903,10 @@ function updateCurrentCandle(price, tradeVolume = 0) {
 
     candles.push(last);
 
-    if (candles.length > 200) candles.shift();
+    if (candles.length > 200) {
+      candles.shift();
+    }
+
   } else {
     return;
   }
@@ -733,6 +924,7 @@ function updateCurrentCandle(price, tradeVolume = 0) {
   ma5Series.setData(calculateMA(candles, 5));
   ma20Series.setData(calculateMA(candles, 20));
   ma60Series.setData(calculateMA(candles, 60));
+  ma120Series.setData(calculateMA(candles, 120));
 
   updateVisibility();
 }
@@ -740,33 +932,38 @@ function updateCurrentCandle(price, tradeVolume = 0) {
 async function loadHistory() {
   const requestId = ++chartRequestId;
 
-  $("chartStatus").textContent = "차트 데이터를 불러오는 중...";
+  const unitLabels = {
+    day: "1일",
+    week: "1주",
+    month: "1개월"
+  };
+
+  const endpoints = {
+    day: "days",
+    week: "weeks",
+    month: "months"
+  };
+
+  const selectedUnit = currentUnit;
+
+  $("chartStatus").textContent =
+    `${unitLabels[selectedUnit]} 차트 데이터를 불러오는 중...`;
+
+  document.querySelectorAll(".chart-toolbar button[data-unit]")
+    .forEach(button => {
+      button.disabled = true;
+    });
 
   try {
-    const endpoints = {
-      day: "days",
-      week: "weeks",
-      month: "months"
-    };
-
-    let endpoint;
-
-    if (endpoints[currentUnit]) {
-      endpoint =
-        `${API_BASE}/candles/${endpoints[currentUnit]}` +
-        `?market=KRW-BTC&count=200`;
-    } else {
-      endpoint =
-        `${API_BASE}/candles/minutes/${currentUnit}` +
-        `?market=KRW-BTC&count=200`;
-    }
+    const endpoint =
+      `${API_BASE}/candles/${endpoints[selectedUnit]}?market=KRW-BTC&count=200`;
 
     const response = await fetch(endpoint, {
       cache: "no-store"
     });
 
     if (!response.ok) {
-      throw new Error("HTTP " + response.status);
+      throw new Error(`업비트 응답 오류 (HTTP ${response.status})`);
     }
 
     const data = await response.json();
@@ -777,40 +974,66 @@ async function loadHistory() {
       throw new Error("조회된 캔들 데이터가 없습니다.");
     }
 
-    candles = data.reverse().map(item => ({
+    candles = data.slice().reverse().map(item => ({
       time: Math.floor(item.timestamp / 1000),
-      open: item.opening_price,
-      high: item.high_price,
-      low: item.low_price,
-      close: item.trade_price,
-      volume: item.candle_acc_trade_volume
+      open: Number(item.opening_price),
+      high: Number(item.high_price),
+      low: Number(item.low_price),
+      close: Number(item.trade_price),
+      volume: Number(item.candle_acc_trade_volume || 0)
     }));
 
     if (currentPrice !== null) {
       updateCurrentCandle(currentPrice, 0);
     } else {
-      renderChart();
+      renderChart(true);
     }
 
+    const latest = candles[candles.length - 1];
+
     $("chartStatus").textContent =
-      candles.length + "개 캔들 조회 완료 · " + currentUnit + " 차트";
+      `${unitLabels[selectedUnit]} 차트 · ${candles.length}개 캔들 표시 중`;
+
+    $("openValue").textContent = formatWon(latest.open);
+    $("highValue").textContent = formatWon(latest.high);
+    $("lowValue").textContent = formatWon(latest.low);
+    $("closeValue").textContent = formatWon(latest.close);
 
   } catch (error) {
     if (requestId !== chartRequestId) return;
 
     console.error("차트 조회 오류:", error);
-    $("chartStatus").textContent = "차트 조회 실패: " + error.message;
+
+    $("chartStatus").textContent =
+      `차트 조회 실패: ${error.message}`;
+
+  } finally {
+    if (requestId === chartRequestId) {
+      document.querySelectorAll(".chart-toolbar button[data-unit]")
+        .forEach(button => {
+          button.disabled = false;
+        });
+    }
   }
 }
 
 function updateMarket(data) {
   currentPrice = data.trade_price;
 
-  $("price").textContent = formatWon(data.trade_price) + "원";
-  $("high").textContent = formatWon(data.high_price) + "원";
-  $("low").textContent = formatWon(data.low_price) + "원";
-  $("previous").textContent = formatWon(data.prev_closing_price) + "원";
-  $("volume24").textContent = formatWon(data.acc_trade_price_24h) + "원";
+  $("price").textContent =
+    formatWon(data.trade_price) + "원";
+
+  $("high").textContent =
+    formatWon(data.high_price) + "원";
+
+  $("low").textContent =
+    formatWon(data.low_price) + "원";
+
+  $("previous").textContent =
+    formatWon(data.prev_closing_price) + "원";
+
+  $("volume24").textContent =
+    formatWon(data.acc_trade_price_24h) + "원";
 
   const change = data.signed_change_price;
   const rate = data.signed_change_rate * 100;
@@ -823,20 +1046,26 @@ function updateMarket(data) {
   if (change > 0) {
     element.classList.add("up");
     symbol = "▲ ";
+
   } else if (change < 0) {
     element.classList.add("down");
     symbol = "▼ ";
+
   } else {
     element.classList.add("neutral");
   }
 
   element.textContent =
-    symbol + formatWon(Math.abs(change)) + "원 (" +
-    (rate > 0 ? "+" : "") + rate.toFixed(2) +
+    symbol +
+    formatWon(Math.abs(change)) +
+    "원 (" +
+    (rate > 0 ? "+" : "") +
+    rate.toFixed(2) +
     "%) · 전일 대비";
 
   $("updated").textContent =
-    "마지막 업데이트: " + new Date().toLocaleTimeString("ko-KR");
+    "마지막 업데이트: " +
+    new Date().toLocaleTimeString("ko-KR");
 
   setConnection("connected", "● 실시간 연결");
 
@@ -846,7 +1075,10 @@ function updateMarket(data) {
 function updateTrade(data) {
   if (data.type !== "trade") return;
 
-  updateCurrentCandle(data.trade_price, data.trade_volume);
+  updateCurrentCandle(
+    data.trade_price,
+    data.trade_volume
+  );
 }
 
 function setConnection(state, message) {
@@ -883,8 +1115,13 @@ function connectUpbit() {
 
       if (data.code !== "KRW-BTC") return;
 
-      if (data.type === "ticker") updateMarket(data);
-      if (data.type === "trade") updateTrade(data);
+      if (data.type === "ticker") {
+        updateMarket(data);
+      }
+
+      if (data.type === "trade") {
+        updateTrade(data);
+      }
 
     } catch (error) {
       console.error("데이터 처리 오류:", error);
@@ -913,33 +1150,42 @@ function connectUpbit() {
   };
 }
 
-/* 기간 버튼 클릭 이벤트 */
+/* 기간 버튼: 1일 / 1주 / 1개월 */
 document.querySelectorAll(".chart-toolbar button[data-unit]")
-.forEach(button => {
-  button.addEventListener("click", function() {
+  .forEach(button => {
 
-    // 모든 버튼에서 active 제거
-    document.querySelectorAll(
-      ".chart-toolbar button[data-unit]"
-    ).forEach(item => item.classList.remove("active"));
+    button.addEventListener("click", () => {
+      const nextUnit = button.dataset.unit;
 
-    // 선택한 버튼 활성화
-    this.classList.add("active");
+      if (!nextUnit || nextUnit === currentUnit) return;
 
-    // 차트 기간 변경
-    currentUnit = this.dataset.unit;
+      currentUnit = nextUnit;
 
-    // 선택한 기간의 새 데이터 불러오기
-    candles = [];
-    candleSeries.setData([]);
-    ma5Series.setData([]);
-    ma20Series.setData([]);
-    ma60Series.setData([]);
-    volumeSeries.setData([]);
+      document.querySelectorAll(".chart-toolbar button[data-unit]")
+        .forEach(item => {
+          item.classList.toggle(
+            "active",
+            item.dataset.unit === currentUnit
+          );
+        });
 
-    loadHistory();
+      candles = [];
+
+      candleSeries.setData([]);
+      ma5Series.setData([]);
+      ma20Series.setData([]);
+      ma60Series.setData([]);
+      ma120Series.setData([]);
+      volumeSeries.setData([]);
+
+      $("openValue").textContent = "-";
+      $("highValue").textContent = "-";
+      $("lowValue").textContent = "-";
+      $("closeValue").textContent = "-";
+
+      loadHistory();
+    });
   });
-});
 
 /* 차트 초기화 */
 $("resetChart").addEventListener("click", function() {
@@ -1006,12 +1252,270 @@ window.addEventListener("online", function() {
 
 window.addEventListener("beforeunload", function() {
   clearTimeout(reconnectTimer);
-  if (socket) socket.close();
+
+  if (socket) {
+    socket.close();
+  }
 });
+
+
+/* ===== 전략 조건 모니터: 월봉 MA120 매수 / 일봉 MA60 매도 ===== */
+
+let paperHolding = false;
+let strategyLogItems = [];
+let monthlyLastClosedTime = null;
+let dailyLastClosedTime = null;
+let strategyBusy = false;
+
+function strategyMA(data, period, index) {
+  if (index < period - 1) return null;
+
+  let total = 0;
+
+  for (let i = index - period + 1; i <= index; i++) {
+    total += data[i].close;
+  }
+
+  return total / period;
+}
+
+function setStrategyStatus(id, text, className = "") {
+  const el = $(id);
+
+  el.textContent = text;
+  el.className = "strategy-value " + className;
+}
+
+function addStrategyLog(type, candleTime, close, average) {
+  const date = new Date(candleTime * 1000)
+    .toLocaleString("ko-KR");
+
+  const label = type === "BUY"
+    ? "가상 매수 신호"
+    : "가상 매도 신호";
+
+  const entry = {
+    type,
+    date,
+    price: Math.round(close).toLocaleString("ko-KR"),
+    average: Math.round(average).toLocaleString("ko-KR")
+  };
+
+  strategyLogItems.unshift(entry);
+  strategyLogItems = strategyLogItems.slice(0, 30);
+
+  $("lastStrategySignal").textContent =
+    label + " · " + entry.price + "원";
+
+  $("lastStrategySignal").className =
+    "strategy-value " +
+    (type === "BUY" ? "signal-buy" : "signal-sell");
+
+  renderStrategyLog();
+}
+
+function renderStrategyLog() {
+  const box = $("strategyLog");
+
+  if (!strategyLogItems.length) {
+    box.textContent = "아직 기록이 없습니다.";
+    return;
+  }
+
+  box.innerHTML = strategyLogItems.map(item =>
+    `<div class="strategy-log-entry">
+      <b class="${item.type === "BUY" ? "signal-buy" : "signal-sell"}">
+        ${item.type === "BUY" ? "매수 신호" : "매도 신호"}
+      </b>
+      · ${item.date}
+      · 종가 ${item.price}원
+      · 이동평균 ${item.average}원
+    </div>`
+  ).join("");
+}
+
+function updatePaperPosition() {
+  setStrategyStatus(
+    "paperPosition",
+    paperHolding ? "가상 보유 중" : "미보유",
+    paperHolding ? "signal-buy" : ""
+  );
+
+  $("paperPositionDetail").textContent = paperHolding
+    ? "매도 조건이 발생하면 모의 매도 신호를 기록합니다."
+    : "월봉 매수 조건이 발생하기를 기다립니다.";
+}
+
+async function fetchStrategyCandles(kind) {
+  const url = kind === "month"
+    ? `${API_BASE}/candles/months?market=KRW-BTC&count=200`
+    : `${API_BASE}/candles/days?market=KRW-BTC&count=200`;
+
+  const response = await fetch(url, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error(`${kind} 데이터 HTTP ${response.status}`);
+  }
+
+  const raw = await response.json();
+
+  return raw.reverse().map(item => ({
+    time: Math.floor(item.timestamp / 1000),
+    close: item.trade_price
+  }));
+}
+
+async function checkStrategy() {
+  if (strategyBusy) return;
+
+  strategyBusy = true;
+
+  try {
+    const [monthly, daily] = await Promise.all([
+      fetchStrategyCandles("month"),
+      fetchStrategyCandles("day")
+    ]);
+
+    /* 마지막 캔들은 아직 진행 중일 수 있으므로 완료된 캔들만 사용 */
+    const m = monthly.slice(0, -1);
+    const d = daily.slice(0, -1);
+
+    if (m.length >= 121) {
+      const i = m.length - 1;
+
+      const previousMA = strategyMA(m, 120, i - 1);
+      const currentMA = strategyMA(m, 120, i);
+
+      const previousClose = m[i - 1].close;
+      const currentClose = m[i].close;
+
+      const crossedDown =
+        previousClose >= previousMA &&
+        currentClose < currentMA;
+
+      setStrategyStatus(
+        "monthlyStrategyStatus",
+        currentClose < currentMA ? "MA120 아래" : "MA120 위",
+        currentClose < currentMA ? "signal-sell" : "signal-buy"
+      );
+
+      $("monthlyStrategyDetail").textContent =
+        `완료 월봉 종가 ${Math.round(currentClose).toLocaleString("ko-KR")}원 · MA120 ${Math.round(currentMA).toLocaleString("ko-KR")}원`;
+
+      if (monthlyLastClosedTime === null) {
+        monthlyLastClosedTime = m[i].time;
+
+      } else if (m[i].time > monthlyLastClosedTime) {
+        monthlyLastClosedTime = m[i].time;
+
+        if (crossedDown && !paperHolding) {
+          paperHolding = true;
+
+          addStrategyLog(
+            "BUY",
+            m[i].time,
+            currentClose,
+            currentMA
+          );
+
+          updatePaperPosition();
+        }
+      }
+
+    } else {
+      setStrategyStatus(
+        "monthlyStrategyStatus",
+        "데이터 부족"
+      );
+
+      $("monthlyStrategyDetail").textContent =
+        "MA120 계산에는 최소 121개 이상의 월봉 데이터가 필요합니다.";
+    }
+
+    if (d.length >= 61) {
+      const i = d.length - 1;
+
+      const previousMA = strategyMA(d, 60, i - 1);
+      const currentMA = strategyMA(d, 60, i);
+
+      const previousClose = d[i - 1].close;
+      const currentClose = d[i].close;
+
+      const crossedDown =
+        previousClose >= previousMA &&
+        currentClose < currentMA;
+
+      setStrategyStatus(
+        "dailyStrategyStatus",
+        currentClose < currentMA ? "MA60 아래" : "MA60 위",
+        currentClose < currentMA ? "signal-sell" : "signal-buy"
+      );
+
+      $("dailyStrategyDetail").textContent =
+        `완료 일봉 종가 ${Math.round(currentClose).toLocaleString("ko-KR")}원 · MA60 ${Math.round(currentMA).toLocaleString("ko-KR")}원`;
+
+      if (dailyLastClosedTime === null) {
+        dailyLastClosedTime = d[i].time;
+
+      } else if (d[i].time > dailyLastClosedTime) {
+        dailyLastClosedTime = d[i].time;
+
+        if (crossedDown && paperHolding) {
+          paperHolding = false;
+
+          addStrategyLog(
+            "SELL",
+            d[i].time,
+            currentClose,
+            currentMA
+          );
+
+          updatePaperPosition();
+        }
+      }
+
+    } else {
+      setStrategyStatus(
+        "dailyStrategyStatus",
+        "데이터 부족"
+      );
+
+      $("dailyStrategyDetail").textContent =
+        "MA60 계산에는 최소 61개 이상의 일봉 데이터가 필요합니다.";
+    }
+
+  } catch (error) {
+    console.error("전략 데이터 조회 오류:", error);
+
+    setStrategyStatus("monthlyStrategyStatus", "조회 실패");
+    setStrategyStatus("dailyStrategyStatus", "조회 실패");
+
+  } finally {
+    strategyBusy = false;
+  }
+}
+
+$("clearStrategyLog").addEventListener("click", () => {
+  strategyLogItems = [];
+
+  $("lastStrategySignal").textContent = "아직 신호 없음";
+  $("lastStrategySignal").className = "strategy-value";
+
+  renderStrategyLog();
+});
+
+updatePaperPosition();
+
+checkStrategy();
+
+setInterval(checkStrategy, 60000);
 
 loadHistory();
 connectUpbit();
 
 </script>
+
 </body>
 </html>
